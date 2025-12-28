@@ -12,6 +12,7 @@ class Fruit:
     price: float = 0.0
     alcool_price: float = 0.0
     macerate_price: float = 0.0
+    season: Optional[str] = None
 
     def setName(self, name: str) -> "Fruit":
         self.name = name

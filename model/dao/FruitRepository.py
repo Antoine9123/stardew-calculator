@@ -19,13 +19,14 @@ class FruitRepository:
             price=row["price"],
             alcool_price=row["alcool_price"],
             macerate_price=row["macerate_price"],
+            season=row["season"],
         )
 
     # --- READ ---
     @staticmethod
     def getById(fruit_id: int) -> Optional[Fruit]:
         sql = f"""
-        SELECT id, name, price, alcool_price, macerate_price
+        SELECT id, name, price, alcool_price, macerate_price, season
         FROM {FruitRepository.TABLE}
         WHERE id = ?
         """
@@ -36,7 +37,7 @@ class FruitRepository:
     @staticmethod
     def getByName(name: str) -> List[Fruit]:
         sql = f"""
-        SELECT id, name, price, alcool_price, macerate_price
+        SELECT id, name, price, alcool_price, macerate_price, season
         FROM {FruitRepository.TABLE}
         WHERE name = ?
         ORDER BY id
@@ -48,7 +49,7 @@ class FruitRepository:
     @staticmethod
     def getAll() -> List[Fruit]:
         sql = f"""
-        SELECT id, name, price, alcool_price, macerate_price
+        SELECT id, name, price, alcool_price, macerate_price, season
         FROM {FruitRepository.TABLE}
         ORDER BY id
         """
@@ -62,10 +63,17 @@ class FruitRepository:
             raise ValueError("insert() attend un Fruit sans id (id=None).")
 
         sql = f"""
-        INSERT INTO {FruitRepository.TABLE} (name, price, alcool_price, macerate_price)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO {FruitRepository.TABLE}
+        (name, price, alcool_price, macerate_price, season)
+        VALUES (?, ?, ?, ?, ?)
         """
-        params = (fruit.name, fruit.price, fruit.alcool_price, fruit.macerate_price)
+        params = (
+            fruit.name,
+            fruit.price,
+            fruit.alcool_price,
+            fruit.macerate_price,
+            fruit.season,
+        )
 
         with get_connection() as conn:
             cur = conn.execute(sql, params)
@@ -77,16 +85,23 @@ class FruitRepository:
     def update(fruit: Fruit) -> Fruit:
         if fruit.id is None:
             raise ValueError("update() attend un Fruit avec id (id non-None).")
-
         sql = f"""
         UPDATE {FruitRepository.TABLE}
         SET name = ?,
             price = ?,
             alcool_price = ?,
-            macerate_price = ?
+            macerate_price = ?,
+            season = ?
         WHERE id = ?
         """
-        params = (fruit.name, fruit.price, fruit.alcool_price, fruit.macerate_price, fruit.id)
+        params = (
+            fruit.name,
+            fruit.price,
+            fruit.alcool_price,
+            fruit.macerate_price,
+            fruit.season,
+            fruit.id,
+        )
 
         with get_connection() as conn:
             cur = conn.execute(sql, params)
@@ -100,6 +115,34 @@ class FruitRepository:
         sql = f"DELETE FROM {FruitRepository.TABLE} WHERE id = ?"
         with get_connection() as conn:
             conn.execute(sql, (fruit_id,))
+
+    @staticmethod
+    def getTop10ByAlcoolPrice() -> List[Fruit]:
+        sql = f"""
+        SELECT id, name, price, alcool_price, macerate_price, season
+        FROM {FruitRepository.TABLE}
+        WHERE alcool_price IS NOT NULL
+        ORDER BY alcool_price DESC, id ASC
+        LIMIT 10
+        """
+        with get_connection() as conn:
+            rows = conn.execute(sql).fetchall()
+            return [FruitRepository._from_row(r) for r in rows]
+
+    @staticmethod
+    def getTop10BySeason(season: str) -> List[Fruit]:
+        sql = f"""
+        SELECT id, name, price, alcool_price, macerate_price, season
+        FROM {FruitRepository.TABLE}
+        WHERE alcool_price IS NOT NULL
+          AND season = ?
+        ORDER BY alcool_price DESC, id ASC
+        LIMIT 10
+        """
+        with get_connection() as conn:
+            rows = conn.execute(sql, (season,)).fetchall()
+            return [FruitRepository._from_row(r) for r in rows]
+
 
 
 def save_fruit(fruit: Fruit) -> Fruit:
