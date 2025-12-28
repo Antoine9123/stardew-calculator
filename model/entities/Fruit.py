@@ -4,29 +4,27 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from database.db_run import get_connection
-
 
 @dataclass
 class Fruit:
-    id: Optional[int]
-    name: str
-    price: float
-    alcool_price: Optional[float] = None
-    macerate_price: Optional[float] = None
+    id: Optional[int] = None
+    name: str = ""
+    price: float = 0.0
+    alcool_price: float = 0.0
+    macerate_price: float = 0.0
 
-    def save(self) -> "Fruit":
-        if self.id is not None:
-            raise ValueError("Fruit.save() en mode simple ne gère que l'INSERT (id doit être None).")
+    def setName(self, name: str) -> "Fruit":
+        self.name = name
+        return self
 
-        sql = """
-        INSERT INTO fruits (name, price, alcool_price, macerate_price)
-        VALUES (?, ?, ?, ?)
-        """
-        params = (self.name, self.price, self.alcool_price, self.macerate_price)
+    def setPrice(self, price: float) -> "Fruit":
+        self.price = float(price)
+        return self
 
-        with get_connection() as conn:
-            cur = conn.execute(sql, params)
-            self.id = int(cur.lastrowid)
+    def setAlcoolPrice(self, alcool_price: float) -> "Fruit":
+        self.alcool_price = float(alcool_price)
+        return self
 
+    def setMaceratePrice(self, macerate_price: float) -> "Fruit":
+        self.macerate_price = float(macerate_price)
         return self
