@@ -1,5 +1,5 @@
 from database.db_run import init_db
-from gui.start_menu.StartMenu import StartMenu
+from gui.menus.StartMenu import StartMenu
 
 
 def config():
