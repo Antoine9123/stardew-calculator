@@ -1,4 +1,5 @@
 from database.db_run import init_db
+from gui.start_menu.StartMenu import StartMenu
 
 
 def config():
@@ -6,8 +7,7 @@ def config():
 
 def main():
     config()
-
-
+    StartMenu.displayMenu()
 
 if __name__ == '__main__':
     main()
